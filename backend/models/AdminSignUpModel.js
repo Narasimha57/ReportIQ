@@ -1,14 +1,25 @@
 import mongoose from "mongoose";
 
-const adminSignupSchema = new mongoose.Schema({
-  _id: ObjectId,
-  name: String, // Admin full name
-  email: String, // Unique admin email
-  password: String, // Hashed password (never store plain text)
-  createdAt: Date, // Auto timestamp
-  updatedAt: Date, // Auto timestamp
-});
+const AdminSignupSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+    },
+    password: {
+      type: String,
+      required: true,
+      minlength: 6,
+    },
+  },
+  { timestamps: true }
+);
 
-const adminSignup = new mongoose.model('AdminSchema', adminSignupSchema);
-
-export default adminSignup;
+export default mongoose.model("AdminSignup", AdminSignupSchema);

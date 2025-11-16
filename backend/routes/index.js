@@ -1,6 +1,7 @@
 import express from 'express';
-import authRoute from './authRoute.js';
+// import authRoute from './authRoute.js';
 import userRoute from './userRoute.js';
+import adminRoutes from "../routes/adminRoutes.js"
 
 const router = express.Router();
 
@@ -15,5 +16,7 @@ router.get('/status', (req, res) => {
 
 // router.use('/auth', authRoute); //add routes
 router.use('/user', userRoute)
+
+router.use("/admin", adminRoutes);
 
 export default router;
