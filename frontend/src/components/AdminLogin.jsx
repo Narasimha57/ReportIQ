@@ -7,16 +7,17 @@ export default function AdminLogin() {
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await axios.post("http://localhost:5000/api/admin/login", { email, password });
-      localStorage.setItem("adminToken", res.data.token);
-      navigate("/admin-dashboard"); // Redirect to protected route
-    } catch (err) {
-      alert("Login failed. Check credentials.");
-    }
-  };
+ const handleLogin = async (e) => {
+  e.preventDefault();
+  try {
+    const res =await axios.post("http://localhost:3000/v1/admin/login", { email, password });
+    localStorage.setItem("adminToken", res.data.token);
+    navigate("/");
+  } catch (err) {
+    alert("Login failed. Check credentials.");
+  }
+};
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">

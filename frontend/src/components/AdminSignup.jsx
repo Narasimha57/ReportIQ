@@ -8,17 +8,21 @@ export default function AdminSignup() {
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-  const handleSignup = async (e) => {
-    e.preventDefault();
-    try {
-      await axios.post("http://localhost:5000/api/admin/signup", { name, email, password });
-      alert("Signup successful. Please login.");
-      navigate("/admin-login");
-    } catch (err) {
-      alert("Signup failed.");
-    }
-  };
+ const handleSignup = async (e) => {
+  e.preventDefault();
+  try {
+    const res = await axios.post("http://localhost:3000/v1/admin/signup", {
+      name,
+      email,
+      password,
+    });
 
+    localStorage.setItem("adminToken", res.data.token);
+    navigate("/admin-login");
+  } catch (err) {
+    alert("Login failed. Check credentials.");
+  }
+};
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
       <div className="max-w-md w-full bg-white p-8 rounded shadow">

@@ -1,7 +1,6 @@
-import express from 'express';
-// import authRoute from './authRoute.js';
-import userRoute from './userRoute.js';
-import adminRoutes from "./adminRoutes.js"
+import express from "express";
+import userRoute from "./userRoute.js";
+import adminRoutes from "./adminRoutes.js";
 import blogRoutes from "./BlogRoutes.js";
 import ipoRoutes from "./IPORoutes.js";
 import ipoReportRoutes from "./IPOReportRoutes.js";
@@ -9,23 +8,30 @@ import eventTypeRoutes from "./EventTypeRoutes.js";
 
 const router = express.Router();
 
-router.get('/status', (req, res) => {
+router.get("/status", (req, res) => {
   res.json({
-      status: 'ok',
-      processEnv: process.env.NODE_ENV || 'not set',
-      CURRENT_PROJECT: process.env.CURRENT_PROJECT,
-    });
+    status: "ok",
+    processEnv: process.env.NODE_ENV || "not set",
+    CURRENT_PROJECT: process.env.CURRENT_PROJECT,
   });
-  
-  
-  // router.use('/auth', authRoute); //add routes
-  router.use('/user', userRoute)
-  
-  router.use("/admin", adminRoutes);
-  router.use("/api/blogs", blogRoutes);
-  router.use("/api/ipos", ipoRoutes)
-  router.use("/api/ipo/reports", ipoReportRoutes)
-  router.use("/api/eventtypes", eventTypeRoutes)
+});
 
+// user routes
+router.use("/user", userRoute);
+
+// admin routes
+router.use("/admin", adminRoutes);
+
+// blogs
+router.use("/api/blogs", blogRoutes);
+
+// IPO routes
+router.use("/api/ipos", ipoRoutes);
+
+// IPO reports
+router.use("/api/ipo/reports", ipoReportRoutes);
+
+// event types
+router.use("/api/eventtypes", eventTypeRoutes);
 
 export default router;
