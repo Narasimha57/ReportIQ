@@ -8,7 +8,7 @@ import {
   deleteAdmin,
 } from "../controllers/adminController.js";
 
-import adminAuthentication from "../middleware/adminAuthentication.js";
+import adminAuthentication from "../middlewares/adminAuthentication.js";
 
 const router = express.Router();
 
