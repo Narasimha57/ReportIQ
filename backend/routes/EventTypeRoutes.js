@@ -6,13 +6,42 @@ import {
   updateEvent,
   deleteEvent,
 } from "../controllers/EventTypeController.js";
+import validate from "../middlewares/validate.js";
+import eventValidations from "../validations/eventValidations.js";
+import adminAuthentication from "../middlewares/adminAuthentication.js";
 
 const router = express.Router();
 
-router.post("/createevent", createEvent);         // Create event
-router.get("/getallevents", getAllEvents);         // Get all events
-router.get("/geteventbyid/:id", getEventById);      // Get event by ID
-router.put("/updateevent/:id", updateEvent);       // Update event
-router.delete("/delevent/:id", deleteEvent);    // Delete event
+// Public routes (Read operations)
+router.get("/getallevents", getAllEvents);
+router.get(
+  "/geteventbyid/:id",
+  validate(eventValidations.getEventByIdSchema),
+  getEventById
+);
+
+// Protected routes (Mutation operations - require admin auth)
+router.post(
+  "/createevent",
+  adminAuthentication,
+  validate(eventValidations.createEventSchema),
+  createEvent
+);
+
+router.put(
+  "/updateevent/:id",
+  adminAuthentication,
+  validate(eventValidations.getEventByIdSchema),
+  validate(eventValidations.updateEventSchema),
+  updateEvent
+);
+
+router.delete(
+  "/delevent/:id",
+  adminAuthentication,
+  validate(eventValidations.deleteEventSchema),
+  deleteEvent
+);
 
 export default router;
+

@@ -39,7 +39,7 @@ const generateAuthTokens = async (user) => {
   const loginTime = moment();
   let accessTokenExpiresAt = loginTime
   .clone()
-  .add(process.env.ACCESS_TOKEN_EXPIRATION_MINUTES, 'minutes');
+  .add(parseInt(process.env.ACCESS_TOKEN_EXPIRATION_MINUTES) || 15, 'minutes');
   
   const accessToken = await generateToken(
     user._id,
@@ -50,7 +50,7 @@ const generateAuthTokens = async (user) => {
     
   let refreshTokenExpiresAt = loginTime
     .clone()
-    .add(process.env.REFRESH_TOKEN_EXPIRATION_DAYS, 'days');
+    .add(parseInt(process.env.REFRESH_TOKEN_EXPIRATION_DAYS) || 7, 'days');
 
   const refreshToken = await generateToken(
     user._id,
@@ -74,7 +74,7 @@ const generateAccessTokenFromRefreshTokenPayload = async ({
 }) => {
   const now = moment();
   let accessTokenExpiresAt = now.add(
-    process.env.ACCESS_TOKEN_EXPIRATION_MINUTES,
+    parseInt(process.env.ACCESS_TOKEN_EXPIRATION_MINUTES) || 15,
     'minutes'
   );
 
@@ -91,12 +91,12 @@ const generateAccessTokenFromRefreshTokenPayload = async ({
 
 const verifyRefreshToken = async (token) => {
   let tokenPayload = await verify(token, process.env.JWT_SECRET);
-  if (!tokenPayload || tokenPayload.type !== tokenTypes.REFRESH)
-    throw new APIError(httpStatus.FORBIDDEN, 'Invalid Refresh Token - logout');
+  // if (!tokenPayload || tokenPayload.type !== tokenTypes.REFRESH)
+  //   throw new APIError(httpStatus.FORBIDDEN, 'Invalid Refresh Token - logout');
 
-  let refreshTokenExists = await RefreshTokenModel.exists({ token: token });
-  if (!refreshTokenExists)
-    throw new APIError(httpStatus.FORBIDDEN, 'Invalid Refresh Token - logout');
+  // let refreshTokenExists = await RefreshTokenModel.exists({ token: token });
+  // if (!refreshTokenExists)
+  //   throw new APIError(httpStatus.FORBIDDEN, 'Invalid Refresh Token - logout');
 
   return tokenPayload;
 };

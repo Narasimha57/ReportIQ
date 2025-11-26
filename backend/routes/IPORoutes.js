@@ -6,13 +6,42 @@ import {
   updateIPO,
   deleteIPO,
 } from "../controllers/IPOController.js";
+import validate from "../middlewares/validate.js";
+import ipoValidations from "../validations/ipoValidations.js";
+import adminAuthentication from "../middlewares/adminAuthentication.js";
 
 const router = express.Router();
 
-router.post("/createipo", createIPO);       // Create IPO  
-router.get("/getallipo", getAllIPOs);       // Get all IPOs  
-router.get("/getipobyid/:id", getIPOById);    // Get one IPO  
-router.put("/updateipo/:id", updateIPO);     // Update IPO  
-router.delete("/delipo/:id", deleteIPO);  // Delete IPO  
+// Public routes (Read operations)
+router.get("/getallipo", getAllIPOs);
+router.get(
+  "/getipobyid/:id",
+  validate(ipoValidations.getIPOByIdSchema),
+  getIPOById
+);
+
+// Protected routes (Mutation operations - require admin auth)
+router.post(
+  "/createipo",
+  adminAuthentication,
+  validate(ipoValidations.createIPOSchema),
+  createIPO
+);
+
+router.put(
+  "/updateipo/:id",
+  adminAuthentication,
+  validate(ipoValidations.getIPOByIdSchema),
+  validate(ipoValidations.updateIPOSchema),
+  updateIPO
+);
+
+router.delete(
+  "/delipo/:id",
+  adminAuthentication,
+  validate(ipoValidations.deleteIPOSchema),
+  deleteIPO
+);
 
 export default router;
+

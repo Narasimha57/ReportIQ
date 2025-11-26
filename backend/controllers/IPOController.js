@@ -1,74 +1,222 @@
 import IPO from "../models/IPOSchema.js";
+import httpStatus from "http-status";
+import ApiError from "../utils/APIError.js";
+import mongoose from "mongoose";
+
+/**
+ * Helper function to check if a string is a valid MongoDB ObjectId
+ */
+const isValidObjectId = (id) => {
+  return mongoose.Types.ObjectId.isValid(id);
+};
 
 // CREATE IPO
-export const createIPO = async (req, res) => {
+export const createIPO = async (req, res, next) => {
   try {
     const ipo = await IPO.create(req.body);
-    res.status(201).json({
+    
+    res.status(httpStatus.CREATED).json({
+      success: true,
       message: "IPO created successfully",
-      ipo,
+      data: ipo,
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    // Handle Mongoose validation errors
+    if (error.name === "ValidationError") {
+      const messages = Object.values(error.errors).map((err) => err.message);
+      return next(
+        new ApiError(
+          httpStatus.BAD_REQUEST,
+          messages.join(", "),
+          "Validation Error"
+        )
+      );
+    }
+    next(error);
   }
 };
 
 // GET ALL IPOs
-export const getAllIPOs = async (req, res) => {
+export const getAllIPOs = async (req, res, next) => {
   try {
-    const ipos = await IPO.find();
-    res.status(200).json(ipos);
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    const [ipos, total] = await Promise.all([
+      IPO.find()
+        .sort({ openDate: -1 }) // Sort by open date descending (newest first)
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      IPO.countDocuments(),
+    ]);
+
+    res.status(httpStatus.OK).json({
+      success: true,
+      data: ipos,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    next(error);
   }
 };
 
 // GET IPO BY ID
-export const getIPOById = async (req, res) => {
+export const getIPOById = async (req, res, next) => {
   try {
-    const ipo = await IPO.findById(req.params.id);
+    const { id } = req.params;
 
-    if (!ipo) {
-      return res.status(404).json({ message: "IPO not found" });
+    // Validate ObjectId format
+    if (!isValidObjectId(id)) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Invalid IPO ID format",
+        "Validation Error"
+      );
     }
 
-    res.status(200).json(ipo);
+    const ipo = await IPO.findById(id).lean();
+
+    if (!ipo) {
+      throw new ApiError(
+        httpStatus.NOT_FOUND,
+        "IPO not found",
+        "Not Found Error"
+      );
+    }
+
+    res.status(httpStatus.OK).json({
+      success: true,
+      data: ipo,
+    });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    // Handle MongoDB CastError
+    if (error.name === "CastError") {
+      return next(
+        new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Invalid IPO ID format",
+          "Validation Error"
+        )
+      );
+    }
+    next(error);
   }
 };
 
 // UPDATE IPO
-export const updateIPO = async (req, res) => {
+export const updateIPO = async (req, res, next) => {
   try {
-    const ipo = await IPO.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-    });
+    const { id } = req.params;
 
-    if (!ipo) {
-      return res.status(404).json({ message: "IPO not found" });
+    // Validate ObjectId format
+    if (!isValidObjectId(id)) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Invalid IPO ID format",
+        "Validation Error"
+      );
     }
 
-    res.status(200).json({
+    // Prevent updating timestamps manually
+    delete req.body.createdAt;
+    delete req.body.updatedAt;
+
+    const ipo = await IPO.findByIdAndUpdate(
+      id,
+      { $set: req.body },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!ipo) {
+      throw new ApiError(
+        httpStatus.NOT_FOUND,
+        "IPO not found",
+        "Not Found Error"
+      );
+    }
+
+    res.status(httpStatus.OK).json({
+      success: true,
       message: "IPO updated successfully",
-      ipo,
+      data: ipo,
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    // Handle Mongoose validation errors
+    if (error.name === "ValidationError") {
+      const messages = Object.values(error.errors).map((err) => err.message);
+      return next(
+        new ApiError(
+          httpStatus.BAD_REQUEST,
+          messages.join(", "),
+          "Validation Error"
+        )
+      );
+    }
+    // Handle MongoDB CastError
+    if (error.name === "CastError") {
+      return next(
+        new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Invalid IPO ID format",
+          "Validation Error"
+        )
+      );
+    }
+    next(error);
   }
 };
 
 // DELETE IPO
-export const deleteIPO = async (req, res) => {
+export const deleteIPO = async (req, res, next) => {
   try {
-    const ipo = await IPO.findByIdAndDelete(req.params.id);
+    const { id } = req.params;
 
-    if (!ipo) {
-      return res.status(404).json({ message: "IPO not found" });
+    // Validate ObjectId format
+    if (!isValidObjectId(id)) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        "Invalid IPO ID format",
+        "Validation Error"
+      );
     }
 
-    res.status(200).json({ message: "IPO deleted successfully" });
+    const ipo = await IPO.findByIdAndDelete(id);
+
+    if (!ipo) {
+      throw new ApiError(
+        httpStatus.NOT_FOUND,
+        "IPO not found",
+        "Not Found Error"
+      );
+    }
+
+    res.status(httpStatus.OK).json({
+      success: true,
+      message: "IPO deleted successfully",
+      data: { id: ipo._id },
+    });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    // Handle MongoDB CastError
+    if (error.name === "CastError") {
+      return next(
+        new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Invalid IPO ID format",
+          "Validation Error"
+        )
+      );
+    }
+    next(error);
   }
 };
+

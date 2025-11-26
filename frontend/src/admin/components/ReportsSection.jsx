@@ -9,7 +9,8 @@ export default function ReportsSection() {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
-    logo: null,
+    content: "",
+    thumbnailUrl: null,
   });
 
   // Change button after success
@@ -21,32 +22,71 @@ export default function ReportsSection() {
     }
   };
 
+  const [isLoading, setIsLoading] = useState(false);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    const form = new FormData();
-    form.append("type", reportType);
-    form.append("title", formData.title);
-    form.append("description", formData.description);
-    form.append("content", formData.description);
-    form.append("logo", formData.logo);
+    setIsLoading(true);
 
     try {
-      await axios.post("http://localhost:3000/v1/api/blogs/createblog", form, {
-        headers: { "Content-Type": "multipart/form-data" },
+      const token = localStorage.getItem("adminToken");
+      if (!token) {
+        alert("Please login first");
+        setIsLoading(false);
+        return;
+      }
+
+      let logoUrl = "";
+
+      // 1. Upload Image
+      if (formData.logo) {
+        const imageForm = new FormData();
+        imageForm.append("image", formData.logo);
+
+        const uploadRes = await axios.post(
+          "http://localhost:3000/v1/upload/image",
+          imageForm,
+          {
+            headers: { "Content-Type": "multipart/form-data" },
+          }
+        );
+
+        // Construct URL from response (assuming backend returns imageId)
+        // Adjust this based on your actual backend response structure
+        // The controller returns: { message, imageId, originalName, size }
+        // And the get route is: /v1/upload/image/:id
+        logoUrl = `http://localhost:3000/v1/upload/image/${uploadRes.data.imageId}`;
+      }
+
+      // 2. Create Blog
+      const blogData = {
+        type: reportType,
+        title: formData.title,
+        description: formData.description,
+        content: formData.content,
+        thumbnailUrl: logoUrl,
+      };
+
+      await axios.post("http://localhost:3000/v1/blogs", blogData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
       });
 
-      setIsSubmitted(true); // change button text
+      setIsSubmitted(true);
     } catch (error) {
-      console.error("Upload error", error);
-      alert("Upload failed");
+      console.error("Submission error", error);
+      alert(error.response?.data?.message || "Submission failed");
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const resetForm = () => {
     setReportType(null);
     setCompanyCategory(null);
-    setFormData({ title: "", description: "", logo: null });
+    setFormData({ title: "", description: "", content: "", logo: null });
     setIsSubmitted(false);
   };
 
@@ -191,6 +231,23 @@ export default function ReportsSection() {
             />
           </div>
 
+          {/* Content */}
+          <div className="space-y-2">
+            <label className="block text-sm font-semibold text-gray-700">
+              Content
+            </label>
+            <textarea
+              required
+              value={formData.content}
+              onChange={(e) =>
+                setFormData({ ...formData, content: e.target.value })
+              }
+              rows={10}
+              className="w-full px-4 py-3.5 rounded-xl border-2 border-gray-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none transition-all resize-none bg-white shadow-sm"
+              placeholder="Enter detailed report content"
+            />
+          </div>
+
           {/* Logo Upload */}
           <div className="space-y-2">
             <label className="block text-sm font-semibold text-gray-700">
@@ -226,14 +283,14 @@ export default function ReportsSection() {
           <div className="flex gap-3 pt-6">
             <button
               type="submit"
-              disabled={isSubmitted}
+              disabled={isSubmitted || isLoading}
               className={`flex-1 px-8 py-4 rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-white ${
-                isSubmitted
+                isSubmitted || isLoading
                   ? "bg-gray-400 cursor-not-allowed"
                   : "bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700"
               }`}
             >
-              {isSubmitted ? "Submitted" : "Submit Report"}
+              {isLoading ? "Submitting..." : isSubmitted ? "Submitted" : "Submit Report"}
             </button>
 
             <button
