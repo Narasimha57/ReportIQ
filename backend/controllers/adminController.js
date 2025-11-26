@@ -1,6 +1,7 @@
 import AdminSignup from "../models/AdminSignupModel.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { generateAuthTokens } from "../services/tokenService.js";
 
 // Admin Signup
 export const adminSignup = async (req, res) => {
@@ -46,13 +47,11 @@ export const adminLogin = async (req, res) => {
       return res.status(400).json({ message: "Invalid email or password" });
     }
 
-    const token = jwt.sign(
-      { id: admin._id, email: admin.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
+    console.log(admin);
+    const tokens = await generateAuthTokens(admin);
 
-    res.json({ message: "Login successful", token });
+
+    res.json({ message: "Login successful", tokens });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

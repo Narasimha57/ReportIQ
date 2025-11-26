@@ -10,7 +10,8 @@ dotenv.config();
 const CONNECTION_URL = process.env.CONNECTION_URL ;
 const PORT = process.env.PORT || 3000;
 
-// Exit on error
+// Exit on console.error();
+
 mongoose.connection.on('error', (err) => {
     logger.error(`MongoDB connection error: ${err}`);
     process.exit(1);

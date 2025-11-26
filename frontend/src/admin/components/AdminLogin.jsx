@@ -11,9 +11,11 @@ export default function AdminLogin() {
   e.preventDefault();
   try {
     const res =await axios.post("http://localhost:3000/v1/admin/login", { email, password });
-    localStorage.setItem("adminToken", res.data.token);
-    navigate("/admin-home");
+
+    console.log(res.data);
+    localStorage.setItem("adminToken", res.data.tokens.accessToken);
   } catch (err) {
+    navigate("/admin-home");
     alert("Login failed. Check credentials.");
   }
 };

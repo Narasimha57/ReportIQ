@@ -4,6 +4,7 @@ import blogRoutes from "./BlogRoutes.js";
 import ipoRoutes from "./IPORoutes.js";
 import ipoReportRoutes from "./IPOReportRoutes.js";
 import eventTypeRoutes from "./EventTypeRoutes.js";
+import uploadRoutes from "./upload.js";
 
 const router = express.Router();
 
@@ -21,7 +22,7 @@ router.get("/status", (req, res) => {
 router.use("/admin", adminRoutes);
 
 // blogs
-router.use("/api/blogs", blogRoutes);
+router.use("/blogs", blogRoutes);
 
 // IPO routes
 router.use("/api/ipos", ipoRoutes);
@@ -32,4 +33,8 @@ router.use("/api/ipo/reports", ipoReportRoutes);
 // event types
 router.use("/api/eventtypes", eventTypeRoutes);
 
+// upload routes
+router.use("/upload", uploadRoutes);
+
 export default router;
+

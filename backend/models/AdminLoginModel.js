@@ -8,6 +8,6 @@ const adminLoginSchema = new mongoose.Schema({
   updatedAt: Date, // Auto timestamp
 });
 
-const adminLogin = new mongoose.model('AdminSchema', adminLoginSchema);
+const adminLoginModel = new mongoose.model('AdminSchema', adminLoginSchema);
 
-export default adminLogin;
+export default adminLoginModel;

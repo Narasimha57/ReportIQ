@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import { verifyRefreshToken } from "../services/tokenService.js";
 
 const adminAuthentication = (req, res, next) => {
   try {
@@ -8,7 +8,7 @@ const adminAuthentication = (req, res, next) => {
       return res.status(401).json({ message: "Access denied. Token missing." });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = verifyRefreshToken(token);
     req.admin = decoded; // store admin details in request
 
     next();
