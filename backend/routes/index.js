@@ -1,5 +1,4 @@
 import express from "express";
-import userRoute from "./userRoute.js";
 import adminRoutes from "./adminRoutes.js";
 import blogRoutes from "./BlogRoutes.js";
 import ipoRoutes from "./IPORoutes.js";
@@ -16,8 +15,7 @@ router.get("/status", (req, res) => {
   });
 });
 
-// user routes
-router.use("/user", userRoute);
+
 
 // admin routes
 router.use("/admin", adminRoutes);

@@ -6,7 +6,7 @@ import mongoSanitize from 'express-mongo-sanitize';
 import morgan from 'morgan';
 import bodyParser from 'body-parser';
 import routes from './routes/index.js';
-import error from './middlewares/error.js';
+import path from "path";
 
 const app= express();
 
@@ -14,6 +14,10 @@ const app= express();
 if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
 }
+
+// Serve uploads folder (IMPORTANT)
+const __dirname = path.resolve();
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 app.use(helmet());
 
@@ -35,15 +39,6 @@ app.use(cors());
 
 // v1 api routes
 app.use('/v1', routes);
-
-// if error is not an instanceOf APIError, convert it.
-app.use(error.converter);
-
-// catch 404 and forward to error handler
-app.use(error.notFound);
-
-// error handler, send stacktrace only during development
-app.use(error.handler);
 
 
 export default app;

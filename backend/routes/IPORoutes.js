@@ -9,10 +9,10 @@ import {
 
 const router = express.Router();
 
-router.post("/", createIPO);       // Create IPO  
-router.get("/", getAllIPOs);       // Get all IPOs  
-router.get("/:id", getIPOById);    // Get one IPO  
-router.put("/:id", updateIPO);     // Update IPO  
-router.delete("/:id", deleteIPO);  // Delete IPO  
+router.post("/createipo", createIPO);       // Create IPO  
+router.get("/getallipo", getAllIPOs);       // Get all IPOs  
+router.get("/getipobyid/:id", getIPOById);    // Get one IPO  
+router.put("/updateipo/:id", updateIPO);     // Update IPO  
+router.delete("/delipo/:id", deleteIPO);  // Delete IPO  
 
 export default router;

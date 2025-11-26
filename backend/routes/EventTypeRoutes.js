@@ -9,10 +9,10 @@ import {
 
 const router = express.Router();
 
-router.post("/", createEvent);         // Create event
-router.get("/", getAllEvents);         // Get all events
-router.get("/:id", getEventById);      // Get event by ID
-router.put("/:id", updateEvent);       // Update event
-router.delete("/:id", deleteEvent);    // Delete event
+router.post("/createevent", createEvent);         // Create event
+router.get("/getallevents", getAllEvents);         // Get all events
+router.get("/geteventbyid/:id", getEventById);      // Get event by ID
+router.put("/updateevent/:id", updateEvent);       // Update event
+router.delete("/delevent/:id", deleteEvent);    // Delete event
 
 export default router;
