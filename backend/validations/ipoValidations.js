@@ -12,12 +12,12 @@ const schemas = {
       category: yup
         .string()
         .required("Category is required")
-        .oneOf(["Mainline", "SME", "Others"], "Invalid category"),
+        .oneOf(["Mainline", "SME"], "Invalid category"),
       
       type: yup
         .string()
         .required("Type is required")
-        .oneOf(["IPO-upcoming", "IPO-ongoing", "IPO-closed"], "Invalid type"),
+        .oneOf(["IPO-ongoing", "IPO-upcoming", "IPO-closed"], "Invalid type"),
       
       openDate: yup
         .date()
@@ -30,11 +30,9 @@ const schemas = {
         .typeError("Close date must be a valid date")
         .min(yup.ref('openDate'), "Close date must be after open date"),
       
-      details: yup
+      action: yup
         .string()
-        .required("Details are required")
-        .trim()
-        .min(10, "Details must be at least 10 characters"),
+        .optional(),
     }),
   }),
 
@@ -47,11 +45,11 @@ const schemas = {
       
       category: yup
         .string()
-        .oneOf(["Mainline", "SME", "Others"], "Invalid category"),
+        .oneOf(["Mainline", "SME"], "Invalid category"),
       
       type: yup
         .string()
-        .oneOf(["IPO-upcoming", "IPO-ongoing", "IPO-closed"], "Invalid type"),
+        .oneOf(["IPO-ongoing", "IPO-upcoming", "IPO-closed"], "Invalid type"),
       
       openDate: yup
         .date()
@@ -64,10 +62,9 @@ const schemas = {
           return openDate ? schema.min(openDate, "Close date must be after open date") : schema;
         }),
       
-      details: yup
+      action: yup
         .string()
-        .trim()
-        .min(10, "Details must be at least 10 characters"),
+        .optional(),
     }),
   }),
 

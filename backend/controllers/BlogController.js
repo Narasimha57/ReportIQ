@@ -67,13 +67,19 @@ export const getAllBlogs = async (req, res, next) => {
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
+    // Build query object
+    const query = {};
+    if (req.query.type) {
+      query.type = req.query.type;
+    }
+
     const [blogs, total] = await Promise.all([
-      Blog.find()
+      Blog.find(query)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
         .lean(),
-      Blog.countDocuments(),
+      Blog.countDocuments(query),
     ]);
 
     res.status(httpStatus.OK).json({

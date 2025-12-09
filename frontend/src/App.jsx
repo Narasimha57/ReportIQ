@@ -2,6 +2,7 @@ import "./App.css";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 import FinancialReport from "./pages/FinancialReport.jsx";
 import CompanyOutcomes from "./pages/CompanyOutcomes.jsx";
@@ -11,39 +12,41 @@ import IpoPage from "./pages/IpoPage.jsx";
 
 import AdminLogin from "./admin/components/AdminLogin.jsx";
 import AdminSignup from "./admin/components/AdminSignup.jsx";
-import AdminHome from "./admin/pages/AdminHome.jsx";
+import AdminDashboard from "./admin/AdminDashboard.jsx";
 
 export default function App() {
   const location = useLocation();
 
   // Admin pages should NOT show navbar + hero
-  const isAdminPage =
-    location.pathname === "/admin-login" ||
-    location.pathname === "/admin-signup" ||
-    location.pathname === "/admin-home";
+  const isAdminPage = location.pathname.startsWith("/admin");
 
   return (
     <>
       {!isAdminPage && <Navbar />}
-      {!isAdminPage && location.pathname === "/" && <HeroSection />}
 
       <Routes>
-        {/* USER ROUTES */}
+        {/* PUBLIC USER ROUTES */}
+        <Route path="/" element={<HeroSection />} />
         <Route path="/financial-reports" element={<FinancialReport />} />
         <Route path="/company-outcomes" element={<CompanyOutcomes />} />
-        <Route path="/board-meeting-outcomes" element={<BoardMeetingOutcomes />} />
+        <Route
+          path="/board-meeting-outcomes"
+          element={<BoardMeetingOutcomes />}
+        />
         <Route path="/upcoming-events-list" element={<UpcomingEventsList />} />
         <Route path="/ipo" element={<IpoPage />} />
 
-        {/* ADMIN ROUTES */}
+        {/* PUBLIC ADMIN AUTH ROUTES */}
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/admin-signup" element={<AdminSignup />} />
 
-        {/* ADMIN HOME ROUTE */}
-        <Route path="/admin-home" element={<AdminHome />} />
+        {/* PROTECTED ADMIN ROUTES */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/admin-home" element={<AdminDashboard />} />
+        </Route>
 
-        {/* DEFAULT ROUTE */}
-        <Route path="/" element={<HeroSection />} />
+        {/* FALLBACK ROUTE */}
+        <Route path="*" element={<HeroSection />} />
       </Routes>
     </>
   );

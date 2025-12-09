@@ -13,7 +13,7 @@ import adminAuthentication from "../middlewares/adminAuthentication.js";
 const router = express.Router();
 
 // Create new blog with validation
-router.post("/", validate(blogValidations.createBlogSchema), adminAuthentication, createBlog);
+router.post("/", validate(blogValidations.createBlogSchema), createBlog);
 
 // Get all blogs (no validation needed for query params in this case)
 router.get("/", getAllBlogs);

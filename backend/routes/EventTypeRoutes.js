@@ -13,6 +13,7 @@ import adminAuthentication from "../middlewares/adminAuthentication.js";
 const router = express.Router();
 
 // Public routes (Read operations)
+router.get("/", getAllEvents); // Base path for frontend compatibility
 router.get("/getallevents", getAllEvents);
 router.get(
   "/geteventbyid/:id",
@@ -20,25 +21,41 @@ router.get(
   getEventById
 );
 
-// Protected routes (Mutation operations - require admin auth)
+// Create, Update, Delete (no auth for now)
+router.post(
+  "/",
+  validate(eventValidations.createEventSchema),
+  createEvent
+);
+
 router.post(
   "/createevent",
-  adminAuthentication,
   validate(eventValidations.createEventSchema),
   createEvent
 );
 
 router.put(
+  "/:id",
+  validate(eventValidations.getEventByIdSchema),
+  validate(eventValidations.updateEventSchema),
+  updateEvent
+);
+
+router.put(
   "/updateevent/:id",
-  adminAuthentication,
   validate(eventValidations.getEventByIdSchema),
   validate(eventValidations.updateEventSchema),
   updateEvent
 );
 
 router.delete(
+  "/:id",
+  validate(eventValidations.deleteEventSchema),
+  deleteEvent
+);
+
+router.delete(
   "/delevent/:id",
-  adminAuthentication,
   validate(eventValidations.deleteEventSchema),
   deleteEvent
 );

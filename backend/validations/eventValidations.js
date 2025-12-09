@@ -18,8 +18,7 @@ const schemas = {
       
       companyLogo: yup
         .string()
-        .required("Company logo is required")
-        .url("Company logo must be a valid URL"),
+        .optional(),
       
       eventType: yup
         .string()
@@ -29,10 +28,6 @@ const schemas = {
         .date()
         .required("Event date is required")
         .typeError("Event date must be a valid date"),
-      
-      eventIcon: yup
-        .string()
-        .required("Event icon is required"),
       
       description: yup
         .string()
@@ -61,7 +56,7 @@ const schemas = {
       
       companyLogo: yup
         .string()
-        .url("Company logo must be a valid URL"),
+        .optional(),
       
       eventType: yup
         .string(),
@@ -69,9 +64,6 @@ const schemas = {
       eventDate: yup
         .date()
         .typeError("Event date must be a valid date"),
-      
-      eventIcon: yup
-        .string(),
       
       description: yup
         .string()

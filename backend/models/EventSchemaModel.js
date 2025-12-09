@@ -16,7 +16,7 @@ const eventSchema = new mongoose.Schema(
 
     companyLogo: {
       type: String,
-      required: true,
+      required: false,
     },
 
     eventType: {
@@ -26,11 +26,6 @@ const eventSchema = new mongoose.Schema(
 
     eventDate: {
       type: Date,
-      required: true,
-    },
-
-    eventIcon: {
-      type: String,
       required: true,
     },
 

@@ -1,6 +1,12 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 
-export default function ProtectedRoute({ children }) {
+const ProtectedRoute = () => {
+  // Check for token in localStorage (or your auth state management)
   const token = localStorage.getItem("adminToken");
-  return token ? children : <Navigate to="/admin-login" />;
-}
+
+  // If token exists, render child routes
+  // If not, redirect to home page
+  return token ? <Outlet /> : <Navigate to="/" replace />;
+};
+
+export default ProtectedRoute;

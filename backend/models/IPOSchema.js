@@ -11,13 +11,13 @@ const ipoSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ["Mainline", "SME", "Others"], // optional: you can adjust
+      enum: ["Mainline", "SME"],
     },
 
     type: {
       type: String,
       required: true,
-      enum: ["IPO-upcoming", "IPO-ongoing", "IPO-closed"], // optional
+      enum: ["IPO-ongoing", "IPO-upcoming", "IPO-closed"],
     },
 
     openDate: {
@@ -30,9 +30,10 @@ const ipoSchema = new mongoose.Schema(
       required: true,
     },
 
-    details: {
+    action: {
       type: String,
-      required: true,
+      required: false,
+      default: "",
     },
   },
   { timestamps: true }
