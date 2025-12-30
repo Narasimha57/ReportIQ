@@ -19,7 +19,7 @@ if (process.env.NODE_ENV !== "production") {
 const __dirname = path.resolve();
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-app.use(helmet());
+// app.use(helmet());
 
 // parse json request body
 app.use(bodyParser.json());

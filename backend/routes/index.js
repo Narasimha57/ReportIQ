@@ -16,8 +16,6 @@ router.get("/status", (req, res) => {
   });
 });
 
-
-
 // admin routes
 router.use("/admin", adminRoutes);
 
@@ -37,4 +35,3 @@ router.use("/api/eventtypes", eventTypeRoutes);
 router.use("/upload", uploadRoutes);
 
 export default router;
-

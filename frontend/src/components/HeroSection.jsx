@@ -51,21 +51,23 @@ export default function HeroSection() {
 
           {/* Card Info */}
           <div className="w-full max-w-md mx-auto bg-white rounded-xl p-5 sm:p-6 border border-border shadow-sm">
-  <div className="flex items-start justify-between mb-4">
-    <div>
-      <p className="text-xs uppercase tracking-wide">Logo</p>
-      <p className="text-base font-semibold">Title of Company</p>
-    </div>
-  </div>
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <p className="text-xs uppercase tracking-wide">Logo</p>
+                <p className="text-base font-semibold">Title of Company</p>
+              </div>
+            </div>
 
-  <p className="text-sm text-muted-foreground mb-6">Recent Uploaded post</p>
+            <p className="text-sm text-muted-foreground mb-6">
+              Recent Uploaded post
+            </p>
 
-  {/* CTA Button */}
-  <button className="hover:opacity-90 rounded-3xl border font-semibold text-sm py-2 px-4 items-center justify-center hover:bg-black hover:text-white inline-flex">
-    Start to read
-    <span>↗</span>
-  </button>
-</div>
+            {/* CTA Button */}
+            <button className="hover:opacity-90 rounded-3xl border font-semibold text-sm py-2 px-4 items-center justify-center hover:bg-black hover:text-white inline-flex">
+              Start to read
+              <span>↗</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>

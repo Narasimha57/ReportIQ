@@ -74,29 +74,31 @@ export const uploadImage = async (req, res) => {
   }
 };
 
-// Get image by ID controller
 export const getImageById = async (req, res) => {
   try {
     const { id } = req.params;
-    console.log("Fetching image ID:", id);
+
     const imageRecord = await Image.findOne({ imageId: id });
     if (!imageRecord) {
       return res.status(404).json({ error: "Image not found" });
     }
+
     if (!fs.existsSync(imageRecord.filePath)) {
-      return res.status(404).json({ error: "Image file not found on server" });
+      return res.status(404).json({ error: "Image file not found" });
     }
-    // Set proper headers for image streaming
+
     res.setHeader("Content-Type", imageRecord.mimeType);
     res.setHeader("Content-Length", imageRecord.size);
-    // Allow cross-origin requests (helps with CORS issues)
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+
+    // ✅ correct and safe
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+
+
     const stream = fs.createReadStream(imageRecord.filePath);
     stream.pipe(res);
   } catch (err) {
-    console.error("Error in getImageById:", err);
-    res
-      .status(500)
-      .json({ error: "Internal server error", details: err.message });
+    console.error(err);
+    res.status(500).end();
   }
 };
