@@ -1,6 +1,7 @@
 import "./App.css";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import HeroSection from "./components/HeroSection";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -9,6 +10,7 @@ import CompanyOutcomes from "./pages/CompanyOutcomes.jsx";
 import BoardMeetingOutcomes from "./pages/BoardMeetingOutcomes.jsx";
 import UpcomingEventsList from "./pages/UpcomingEventsList.jsx";
 import IpoPage from "./pages/IpoPage.jsx";
+import QAPage from "./pages/QAPage.jsx";
 
 import AdminLogin from "./admin/components/AdminLogin.jsx";
 import AdminSignup from "./admin/components/AdminSignup.jsx";
@@ -35,6 +37,7 @@ export default function App() {
         />
         <Route path="/upcoming-events-list" element={<UpcomingEventsList />} />
         <Route path="/ipo" element={<IpoPage />} />
+        <Route path="/qa" element={<QAPage />} />
 
         {/* PUBLIC ADMIN AUTH ROUTES */}
         <Route path="/admin-login" element={<AdminLogin />} />
@@ -48,6 +51,8 @@ export default function App() {
         {/* FALLBACK ROUTE */}
         <Route path="*" element={<HeroSection />} />
       </Routes>
+
+      {!isAdminPage && <Footer />}
     </>
   );
 }

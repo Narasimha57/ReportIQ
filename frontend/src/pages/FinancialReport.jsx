@@ -5,144 +5,236 @@ const FinancialReport = () => {
   const [reports, setReports] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedReport, setSelectedReport] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios
-      .get(`${import.meta.env.VITE_API_BASE_URL}/blogs?type=financial`)
-      .then((res) => setReports(res.data.data))
-      .catch((err) => console.log(err));
+    const fetchReports = async () => {
+      try {
+        const res = await axios.get(
+          `${
+            import.meta.env.VITE_API_BASE_URL
+          }/api/ipo/reports/getalliporeports`
+        );
+        setReports(res.data.data || []);
+      } catch (err) {
+        console.error("Error fetching financial reports:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchReports();
   }, []);
 
-  const filteredReports = reports.filter((report) =>
-    report.title.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredReports = reports.filter(
+    (report) =>
+      report.companyName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      report.reportTitle?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const openFullScreen = (report) => setSelectedReport(report);
-  const closeFullScreen = () => setSelectedReport(null);
+  const formatDate = (dateString) => {
+    if (!dateString) return "N/A";
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Search Input */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="w-full max-w-7xl mx-auto px-6 sm:px-4 py-8">
-          <input
-            type="text"
-            placeholder="Search financial reports..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-4 py-3 pl-12 pr-4 text-gray-900 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none"
-          />
-
-          {searchQuery && (
-            <p className="mt-2 text-sm text-gray-600">
-              Found {filteredReports.length} report
-              {filteredReports.length !== 1 ? "s" : ""}
+    <div className="min-h-screen bg-slate-50 pt-24 pb-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16">
+        {/* Minimalist Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-6 border-b border-slate-200">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+              Financial Reports
+            </h1>
+            <p className="text-slate-500 text-sm mt-1 max-w-xl">
+              Access comprehensive annual reports and financial statements.
             </p>
-          )}
+          </div>
+
+          <div className="w-full md:w-80 relative group">
+            <input
+              type="text"
+              placeholder="Search companies..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-all"
+            />
+            <svg
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-slate-900 transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
         </div>
-      </div>
 
-      {/* Reports Grid */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">
-          Financial Reports
-        </h1>
-
-        {filteredReports.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">
-            No financial reports available
+        {/* Dense Grid Layout */}
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <div
+                key={i}
+                className="h-48 bg-white rounded-lg border border-slate-200 animate-pulse"
+              ></div>
+            ))}
+          </div>
+        ) : filteredReports.length === 0 ? (
+          <div className="text-center py-16 bg-white border border-slate-200 border-dashed rounded-lg">
+            <h3 className="text-sm font-bold text-slate-900">
+              No reports found
+            </h3>
+            <p className="text-xs text-slate-500 mt-1">
+              Try adjusting your search terms.
+            </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {filteredReports.map((report) => (
               <div
                 key={report._id}
-                onClick={() => openFullScreen(report)}
-                className="bg-white rounded-lg shadow-md hover:shadow-xl cursor-pointer p-6 transition"
+                onClick={() => setSelectedReport(report)}
+                className="group bg-white rounded-lg border border-slate-200 p-4 hover:border-slate-400 hover:shadow-sm transition-all cursor-pointer flex flex-col h-full"
               >
-                <div className="flex items-start gap-4 mb-4">
-                  {report.logoUrl ? (
-                    <img
-                      src={`${import.meta.env.VITE_IMG_BASE_URL}${
-                        report.logoUrl
-                      }`}
-                      alt={report.title}
-                      className="w-16 h-16 rounded-lg object-cover"
-                      crossOrigin="anonymous"
-                    />
+                <div className="flex items-start justify-between mb-4">
+                  {report.companyLogo ? (
+                    <div className="w-10 h-10 p-1 border border-slate-100 rounded bg-white flex items-center justify-center">
+                      <img
+                        src={`${import.meta.env.VITE_IMG_BASE_URL}${
+                          report.companyLogo
+                        }`}
+                        alt={report.companyName}
+                        className="w-full h-full object-contain"
+                        crossOrigin="anonymous"
+                      />
+                    </div>
                   ) : (
-                    <div className="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center text-gray-400 text-xs">
-                      No Logo
+                    <div className="w-10 h-10 bg-slate-100 rounded flex items-center justify-center text-slate-500 font-bold text-sm">
+                      {report.companyName?.charAt(0)}
                     </div>
                   )}
-
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                      {report.title}
-                    </h3>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {new Date(report.date).toLocaleDateString()}
-                    </p>
-                  </div>
+                  <span className="text-[10px] font-semibold text-slate-500 bg-slate-50 px-2 py-1 rounded border border-slate-100">
+                    PDF
+                  </span>
                 </div>
 
-                <p className="text-sm text-gray-700 mb-4">
-                  {report.description.substring(0, 100)}...
-                </p>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-sm font-bold text-slate-900 line-clamp-1 mb-1 group-hover:text-blue-600 transition-colors">
+                    {report.companyName}
+                  </h3>
+                  <p className="text-xs text-slate-500 line-clamp-2 mb-3 h-8">
+                    {report.reportTitle}
+                  </p>
+                </div>
 
-                <button className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 rounded-lg">
-                  Read More
-                </button>
+                <div className="flex items-center justify-between pt-3 border-t border-slate-50 mt-auto">
+                  <span className="text-[10px] font-medium text-slate-400">
+                    {formatDate(report.reportDate)}
+                  </span>
+                  <button className="text-xs font-semibold text-slate-900 flex items-center gap-1 group-hover:gap-2 transition-all">
+                    View
+                    <svg
+                      className="w-3 h-3"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M17 8l4 4m0 0l-4 4m4-4H3"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      {/* Full Screen Modal */}
+      {/* Minimalist Modal */}
       {selectedReport && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white w-full max-w-5xl h-[90vh] rounded-xl shadow-lg flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center sm:p-4">
+          <div
+            className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
+            onClick={() => setSelectedReport(null)}
+          ></div>
+          <div className="relative bg-white w-full h-full sm:h-[90vh] sm:max-w-5xl sm:rounded-xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
             {/* Modal Header */}
-            <div className="flex justify-between items-center px-6 py-4 border-b">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">
-                  {selectedReport.title}
-                </h2>
-                <p className="text-sm text-gray-500">
-                  {new Date(selectedReport.date).toLocaleDateString()}
-                </p>
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-slate-50 rounded flex items-center justify-center border border-slate-100">
+                  <svg
+                    className="w-4 h-4 text-slate-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900">
+                    {selectedReport.companyName}
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    {selectedReport.reportTitle}
+                  </p>
+                </div>
               </div>
-
               <button
-                onClick={closeFullScreen}
-                className="text-gray-500 hover:text-gray-700"
+                onClick={() => setSelectedReport(null)}
+                className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center transition-colors text-slate-500"
               >
                 <svg
-                  className="w-6 h-6"
+                  className="w-5 h-5"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth={2}
                   viewBox="0 0 24 24"
                 >
-                  <path d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>
 
-            {/* Content */}
-            <div
-              className="flex-1 overflow-y-auto p-6 prose max-w-none"
-              dangerouslySetInnerHTML={{ __html: selectedReport.content }}
-            />
+            {/* Modal Content */}
+            <div className="flex-1 overflow-y-auto p-6 md:p-10 bg-slate-50/50">
+              <div className="bg-white p-8 md:p-12 rounded-xl shadow-sm border border-slate-200 min-h-full">
+                <div
+                  className="prose prose-sm prose-slate max-w-none"
+                  dangerouslySetInnerHTML={{ __html: selectedReport.content }}
+                />
+              </div>
+            </div>
 
-            {/* Footer button */}
-            <div className="border-t p-6 bg-gray-50">
+            {/* Modal Footer */}
+            <div className="px-6 py-4 border-t border-slate-100 bg-white flex justify-end">
               <button
-                onClick={closeFullScreen}
-                className="w-full bg-gray-700 hover:bg-gray-800 text-white font-medium py-2 rounded-lg"
+                onClick={() => setSelectedReport(null)}
+                className="px-6 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-black transition-colors shadow-sm"
               >
-                Close
+                Close Report
               </button>
             </div>
           </div>

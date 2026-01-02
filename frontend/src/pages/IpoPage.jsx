@@ -2,8 +2,7 @@ import React, { useMemo, useState, useEffect } from "react";
 import axios from "axios";
 
 export default function IpoPage() {
-  const [view, setView] = useState("IPO-ongoing"); // Default to ongoing
-  const [expanded, setExpanded] = useState(null); // For View More toggle
+  const [view, setView] = useState("IPO-ongoing");
   const [ipos, setIpos] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,11 +23,7 @@ export default function IpoPage() {
     fetchIpos();
   }, []);
 
-  // Filter IPOs based on view and category
   const { mainline, sme } = useMemo(() => {
-    // Backend types: "IPO-ongoing", "IPO-upcoming", "IPO-closed"
-    // View state should match these or be mapped.
-
     const filtered = ipos.filter((d) => d.type === view);
     return {
       mainline: filtered.filter((d) => d.category === "Mainline"),
@@ -36,138 +31,142 @@ export default function IpoPage() {
     };
   }, [view, ipos]);
 
-  const rowCount = Math.max(mainline.length, sme.length);
-
   const formatDate = (dateString) => {
     if (!dateString) return "-";
-    return new Date(dateString).toLocaleDateString();
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
   };
 
-  return (
-    <div className="mx-auto max-w-4xl p-4 space-y-4">
-      <h2 className="text-xl font-semibold text-center">IPO Dashboard</h2>
+  const tabs = [
+    { id: "IPO-ongoing", label: "Ongoing" },
+    { id: "IPO-upcoming", label: "Upcoming" },
+    { id: "IPO-closed", label: "Closed" },
+  ];
 
-      {/* Dropdown */}
-      <div className="flex items-center justify-center gap-3">
-        <label className="text-sm text-gray-700">Select View:</label>
-        <select
-          value={view}
-          onChange={(e) => setView(e.target.value)}
-          className="rounded-lg border px-3 py-2 text-sm"
-        >
-          <option value="IPO-ongoing">Current IPO</option>
-          <option value="IPO-upcoming">Upcoming IPO</option>
-          <option value="IPO-closed">Past IPO</option>
-        </select>
+  const IPOTable = ({ data, title }) => (
+    <div className="mb-10">
+      <div className="flex items-center gap-3 mb-4">
+        <h2 className="text-xl font-bold text-slate-900">{title}</h2>
+        <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full border border-slate-200">
+          {data.length}
+        </span>
       </div>
 
-      {/* Divider line */}
-      <div className="my-4 border-t border-gray-300" />
-
-      {/* Centered table with headings */}
-      <div className="overflow-x-auto rounded-xl border bg-white">
-        <table className="min-w-full text-sm text-center">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-4 py-3 font-medium text-gray-700 w-1/2">
-                Mainline
-              </th>
-              <th className="px-4 py-3 font-medium text-gray-700 w-1/2">SME</th>
-            </tr>
-            <tr className="text-gray-500">
-              <th className="px-4 pb-3 font-normal">
-                <div className="grid grid-cols-4 gap-2">
-                  <span>Company</span>
-                  <span>Open</span>
-                  <span>Close</span>
-                  <span>Action</span>
-                </div>
-              </th>
-              <th className="px-4 pb-3 font-normal">
-                <div className="grid grid-cols-4 gap-2">
-                  <span>Company</span>
-                  <span>Open</span>
-                  <span>Close</span>
-                  <span>Action</span>
-                </div>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm whitespace-nowrap">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-xs tracking-wider">
               <tr>
-                <td colSpan={2} className="px-4 py-6 text-center text-gray-500">
-                  Loading...
-                </td>
+                <th className="px-6 py-4">Company</th>
+                <th className="px-6 py-4">Open</th>
+                <th className="px-6 py-4">Close</th>
+                <th className="px-6 py-4">Price Range</th>
+                <th className="px-6 py-4">Lot Size</th>
+                <th className="px-6 py-4 text-right">Action</th>
               </tr>
-            ) : rowCount === 0 ? (
-              <tr>
-                <td className="px-4 py-6 text-center text-gray-500" colSpan={2}>
-                  No records found.
-                </td>
-              </tr>
-            ) : (
-              Array.from({ length: rowCount }).map((_, i) => {
-                const l = mainline[i];
-                const r = sme[i];
-                return (
-                  <tr key={i} className="border-t">
-                    <td className="px-4 py-3 align-top">
-                      {l ? (
-                        <div className="grid grid-cols-4 gap-2 items-center">
-                          <span className="font-medium text-gray-800">
-                            {l.companyName}
-                          </span>
-                          <span>{formatDate(l.openDate)}</span>
-                          <span>{formatDate(l.closeDate)}</span>
-                          {l.action ? (
-                            <button
-                              className="text-blue-600 text-xs underline"
-                              onClick={() =>
-                                setExpanded(expanded === l._id ? null : l._id)
-                              }
-                            >
-                              {l.action}
-                            </button>
-                          ) : (
-                            <span className="text-gray-400 text-xs">-</span>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-gray-300">—</span>
-                      )}
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {data.length > 0 ? (
+                data.map((ipo) => (
+                  <tr
+                    key={ipo._id}
+                    className="hover:bg-slate-50 transition-colors group"
+                  >
+                    <td className="px-6 py-4">
+                      <div className="font-bold text-slate-900">
+                        {ipo.companyName}
+                      </div>
+                      <div className="text-xs text-slate-500 mt-0.5">
+                        {ipo.category} IPO
+                      </div>
                     </td>
-                    <td className="px-4 py-3 align-top">
-                      {r ? (
-                        <div className="grid grid-cols-4 gap-2 items-center">
-                          <span className="font-medium text-gray-800">
-                            {r.companyName}
-                          </span>
-                          <span>{formatDate(r.openDate)}</span>
-                          <span>{formatDate(r.closeDate)}</span>
-                          {r.action ? (
-                            <button
-                              className="text-blue-600 text-xs underline"
-                              onClick={() =>
-                                setExpanded(expanded === r._id ? null : r._id)
-                              }
-                            >
-                              {r.action}
-                            </button>
-                          ) : (
-                            <span className="text-gray-400 text-xs">-</span>
-                          )}
-                        </div>
+                    <td className="px-6 py-4 font-medium text-slate-600">
+                      {formatDate(ipo.openDate)}
+                    </td>
+                    <td className="px-6 py-4 font-medium text-slate-600">
+                      {formatDate(ipo.closeDate)}
+                    </td>
+                    <td className="px-6 py-4 font-medium text-slate-900">
+                      {ipo.priceRange || "N/A"}
+                    </td>
+                    <td className="px-6 py-4 font-medium text-slate-600">
+                      {ipo.lotSize || "-"}
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      {ipo.action ? (
+                        <button className="text-xs font-bold text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded hover:bg-black hover:text-white transition-colors">
+                          {ipo.action}
+                        </button>
                       ) : (
-                        <span className="text-gray-300">—</span>
+                        <span className="text-xs text-slate-400 font-medium">
+                          No Action
+                        </span>
                       )}
                     </td>
                   </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan="6"
+                    className="px-6 py-8 text-center text-slate-400 text-sm italic"
+                  >
+                    No data available for this category
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 pt-24 pb-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16">
+        {/* Minimalist Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8 pb-6 border-b border-slate-200">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+              IPO Dashboard
+            </h1>
+            <p className="text-slate-500 text-sm mt-1">
+              Real-time data on Mainline and SME IPOs.
+            </p>
+          </div>
+
+          <div className="flex p-1 bg-white border border-slate-200 rounded-lg">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setView(tab.id)}
+                className={`px-5 py-2 text-sm font-semibold rounded-md transition-all ${
+                  view === tab.id
+                    ? "bg-slate-900 text-white shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="space-y-8 animate-pulse">
+            <div className="h-64 bg-white rounded-lg border border-slate-200"></div>
+            <div className="h-64 bg-white rounded-lg border border-slate-200"></div>
+          </div>
+        ) : (
+          <div>
+            <IPOTable data={mainline} title="Mainline IPOs" />
+            <IPOTable data={sme} title="SME IPOs" />
+          </div>
+        )}
       </div>
     </div>
   );
