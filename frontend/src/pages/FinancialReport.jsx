@@ -1,9 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import axios from "axios";
 
 const FinancialReport = () => {
+  const location = useLocation();
+  const queryParams = useMemo(
+    () => new URLSearchParams(location.search),
+    [location.search]
+  );
+  const initialSearch = queryParams.get("search") || "";
   const [reports, setReports] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedReport, setSelectedReport] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -11,9 +18,7 @@ const FinancialReport = () => {
     const fetchReports = async () => {
       try {
         const res = await axios.get(
-          `${
-            import.meta.env.VITE_API_BASE_URL
-          }/api/ipo/reports/getalliporeports`
+          `${import.meta.env.VITE_API_BASE_URL}/blogs?type=financial`
         );
         setReports(res.data.data || []);
       } catch (err) {
@@ -27,12 +32,12 @@ const FinancialReport = () => {
 
   const filteredReports = reports.filter(
     (report) =>
-      report.companyName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      report.reportTitle?.toLowerCase().includes(searchQuery.toLowerCase())
+      report.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      report.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
+    if (!dateString) return "";
     return new Date(dateString).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
@@ -106,33 +111,38 @@ const FinancialReport = () => {
                 className="group bg-white rounded-lg border border-slate-200 p-4 hover:border-slate-400 hover:shadow-sm transition-all cursor-pointer flex flex-col h-full"
               >
                 <div className="flex items-start justify-between mb-4">
-                  {report.companyLogo ? (
-                    <div className="w-10 h-10 p-1 border border-slate-100 rounded bg-white flex items-center justify-center">
+                  {report.logoUrl && (
+                    <div className="w-12 h-12 flex-shrink-0 bg-slate-50 rounded-lg p-1.5 border border-slate-100">
                       <img
                         src={`${import.meta.env.VITE_IMG_BASE_URL}${
-                          report.companyLogo
+                          report.logoUrl
                         }`}
-                        alt={report.companyName}
                         className="w-full h-full object-contain"
+                        alt={report.title}
                         crossOrigin="anonymous"
                       />
                     </div>
-                  ) : (
-                    <div className="w-10 h-10 bg-slate-100 rounded flex items-center justify-center text-slate-500 font-bold text-sm">
-                      {report.companyName?.charAt(0)}
-                    </div>
                   )}
-                  <span className="text-[10px] font-semibold text-slate-500 bg-slate-50 px-2 py-1 rounded border border-slate-100">
-                    PDF
-                  </span>
+                  <div className="flex-1 min-w-0 ml-3">
+                    <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
+                      {report.title}
+                    </h3>
+                    <p className="text-[10px] text-slate-500 font-medium mt-0.5">
+                      {new Date(report.date).toLocaleDateString("en-US", {
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </p>
+                  </div>
+                  
                 </div>
 
                 <div className="flex-1 min-w-0">
                   <h3 className="text-sm font-bold text-slate-900 line-clamp-1 mb-1 group-hover:text-blue-600 transition-colors">
-                    {report.companyName}
+                    {report.title}
                   </h3>
-                  <p className="text-xs text-slate-500 line-clamp-2 mb-3 h-8">
-                    {report.reportTitle}
+                  <p className="text-xs text-slate-500 line-clamp-3 h-12">
+                    {report.description}
                   </p>
                 </div>
 
@@ -191,10 +201,10 @@ const FinancialReport = () => {
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">
-                    {selectedReport.companyName}
+                    {selectedReport.title}
                   </h2>
                   <p className="text-xs text-slate-500">
-                    {selectedReport.reportTitle}
+                    {formatDate(selectedReport.date)}
                   </p>
                 </div>
               </div>

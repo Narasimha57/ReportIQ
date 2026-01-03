@@ -17,6 +17,8 @@ export default function AdminLogin() {
 
       console.log(res.data);
       localStorage.setItem("adminToken", res.data.tokens.accessToken);
+      localStorage.setItem("adminName", res.data.admin.name);
+      localStorage.setItem("adminEmail", res.data.admin.email);
       navigate("/admin-home");
     } catch (err) {
       alert("Login failed. Check your credentials.");

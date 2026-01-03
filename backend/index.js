@@ -1,52 +1,72 @@
-'use strict';
+"use strict";
 
 import dotenv from "dotenv";
 import mongoose from "mongoose";
 import logger from "./config/logger.js";
 import app from "./app.js";
-  
+
 dotenv.config();
 
-const CONNECTION_URL = process.env.CONNECTION_URL ;
+const CONNECTION_URL = process.env.CONNECTION_URL;
+console.log(
+  "Mongoose Connection URL:",
+  CONNECTION_URL ? CONNECTION_URL.replace(/:([^@]+)@/, ":****@") : "UNDEFINED"
+);
 const PORT = process.env.PORT || 3000;
 
 // Exit on console.error();
 
-mongoose.connection.on('error', (err) => {
-    logger.error(`MongoDB connection error: ${err}`);
-    process.exit(1);
+mongoose.connection.on("error", (err) => {
+  logger.error(`MongoDB connection error: ${err}`);
+  process.exit(1);
 });
-  
+
 // Mongoose logs in development environment
-if (process.env.NODE_ENV !== 'production') {
-    mongoose.set('debug', true);
-} 
+if (process.env.NODE_ENV !== "production") {
+  mongoose.set("debug", true);
+}
 
 let server;
-mongoose.connect(CONNECTION_URL,{useNewUrlParser: true,useUnifiedTopology: true}).then(()=>{
-    logger.info('Connected to MongoDB');
+mongoose
+  .connect(CONNECTION_URL, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => {
+    logger.info("Connected to MongoDB");
     server = app.listen(PORT, () => {
-        logger.info(`Listening to port ${PORT}`);
+      logger.info(`Listening to port ${PORT}`);
     });
-});
+  });
+
+// mongoose
+//   .connect(CONNECTION_URL, {
+//     useNewUrlParser: true,
+//     useUnifiedTopology: true,
+//   })
+//   .then(() => {
+//     logger.info("Connected to MongoDB");
+//     server = app.listen(PORT, () => {
+//       logger.info(`Listening to port ${PORT}`);
+//     });
+//   })
+//   .catch((err) => {
+//     console.error("MongoDB connection error:", err);
+//   });
 
 
 const exitHandler = () => {
-    if (server) {
-      server.close(() => {
-        logger.info('Server closed');
-        process.exit(1);
-      });
-    } else {
+  if (server) {
+    server.close(() => {
+      logger.info("Server closed");
       process.exit(1);
-    }
-  };
- 
-  const unexpectedErrorHandler = (error) => {
-    logger.error(error);
-    exitHandler();
-  };
+    });
+  } else {
+    process.exit(1);
+  }
+};
 
-  process.on('uncaughtException', unexpectedErrorHandler);
-  process.on('unhandledRejection', unexpectedErrorHandler);
-  
+const unexpectedErrorHandler = (error) => {
+  logger.error(error);
+  exitHandler();
+};
+
+process.on("uncaughtException", unexpectedErrorHandler);
+process.on("unhandledRejection", unexpectedErrorHandler);

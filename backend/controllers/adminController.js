@@ -50,8 +50,10 @@ export const adminLogin = async (req, res) => {
     console.log(admin);
     const tokens = await generateAuthTokens(admin);
 
+    const adminData = admin.toObject();
+    delete adminData.password;
 
-    res.json({ message: "Login successful", tokens });
+    res.json({ message: "Login successful", tokens, admin: adminData });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

@@ -11,6 +11,7 @@ import BoardMeetingOutcomes from "./pages/BoardMeetingOutcomes.jsx";
 import UpcomingEventsList from "./pages/UpcomingEventsList.jsx";
 import IpoPage from "./pages/IpoPage.jsx";
 import QAPage from "./pages/QAPage.jsx";
+import SearchPage from "./pages/SearchPage.jsx";
 
 import AdminLogin from "./admin/components/AdminLogin.jsx";
 import AdminSignup from "./admin/components/AdminSignup.jsx";
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/upcoming-events-list" element={<UpcomingEventsList />} />
         <Route path="/ipo" element={<IpoPage />} />
         <Route path="/qa" element={<QAPage />} />
+        <Route path="/search" element={<SearchPage />} />
 
         {/* PUBLIC ADMIN AUTH ROUTES */}
         <Route path="/admin-login" element={<AdminLogin />} />

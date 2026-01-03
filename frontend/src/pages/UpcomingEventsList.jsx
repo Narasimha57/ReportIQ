@@ -1,7 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import axios from "axios";
 
 const UpcomingEventsList = () => {
+  const location = useLocation();
+  const queryParams = useMemo(
+    () => new URLSearchParams(location.search),
+    [location.search]
+  );
+  const initialSearch = queryParams.get("search") || "";
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [filter, setFilter] = useState("All");
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,8 +31,20 @@ const UpcomingEventsList = () => {
     fetchEvents();
   }, []);
 
-  const filteredEvents =
-    filter === "All" ? events : events.filter((e) => e.eventType === filter);
+  const filteredEvents = useMemo(() => {
+    let result = events;
+    if (filter !== "All") {
+      result = result.filter((e) => e.eventType === filter);
+    }
+    if (searchQuery) {
+      result = result.filter(
+        (e) =>
+          e.companyName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          e.eventTitle?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    return result;
+  }, [events, filter, searchQuery]);
 
   const eventTypes = ["All", ...new Set(events.map((e) => e.eventType))];
 
@@ -70,20 +90,44 @@ const UpcomingEventsList = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {eventTypes.map((type) => (
-              <button
-                key={type}
-                onClick={() => setFilter(type)}
-                className={`px-4 py-1.5 rounded text-sm font-semibold border transition-all ${
-                  filter === type
-                    ? "bg-slate-900 text-white border-slate-900"
-                    : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
-                }`}
+          <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto mt-4 md:mt-0">
+            <div className="relative w-full md:w-64">
+              <input
+                type="text"
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-4 py-1.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-slate-900 transition-colors"
+              />
+              <svg
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
               >
-                {type}
-              </button>
-            ))}
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {eventTypes.map((type) => (
+                <button
+                  key={type}
+                  onClick={() => setFilter(type)}
+                  className={`px-4 py-1.5 rounded text-sm font-semibold border transition-all ${
+                    filter === type
+                      ? "bg-slate-900 text-white border-slate-900"
+                      : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
+                  }`}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -151,21 +195,21 @@ const UpcomingEventsList = () => {
                           </span>
                         </div>
 
-                        {event.eventDescription && (
+                        {event.description && (
                           <p className="text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-2 mt-2">
-                            {event.eventDescription}
+                            {event.description}
                           </p>
                         )}
                       </div>
 
                       {event.companyLogo && (
-                        <div className="hidden sm:block flex-shrink-0 w-12 h-12 border border-slate-100 rounded-lg p-1 bg-white">
+                        <div className="flex-shrink-0 w-52 h-52 border border-slate-100 rounded-lg p-2 bg-slate-50 self-start sm:self-center">
                           <img
                             src={`${import.meta.env.VITE_IMG_BASE_URL}${
                               event.companyLogo
                             }`}
                             alt={event.companyName}
-                            className="w-full h-full object-contain"
+                            className="w-full h-full object-contain mix-blend-multiply"
                             crossOrigin="anonymous"
                           />
                         </div>

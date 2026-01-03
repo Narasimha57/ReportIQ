@@ -27,7 +27,7 @@ export default function HeroSection() {
             .get(`${baseUrl}/api/eventtypes`)
             .catch(() => ({ data: { data: [] } })),
           axios
-            .get(`${baseUrl}/api/ipo/reports/getalliporeports`)
+            .get(`${baseUrl}/blogs?type=financial`)
             .catch(() => ({ data: { data: [] } })),
         ]);
 
@@ -54,17 +54,19 @@ export default function HeroSection() {
           ...(reportsRes.data.data || []).map((item) => ({
             ...item,
             uploadType: "Financial Report",
-            displayName: item.companyName,
-            description: item.reportTitle || "Annual Financial Report",
-            logo: item.companyLogo,
+            displayName: item.title,
+            description: item.description || "Annual Financial Report",
+            logo: item.logoUrl,
             path: "/financial-reports",
-            date: item.reportDate || item.createdAt,
+            date: item.date || item.createdAt,
           })),
         ];
 
         if (allUploads.length > 0) {
           const sorted = allUploads.sort(
-            (a, b) => new Date(b.date || 0) - new Date(a.date || 0)
+            (a, b) =>
+              new Date(b.createdAt || b.date || 0) -
+              new Date(a.createdAt || a.date || 0)
           );
           setRecentUpload(sorted[0]);
         }
@@ -90,10 +92,10 @@ export default function HeroSection() {
         <div className="flex flex-col lg:flex-row items-center justify-between gap-16 lg:gap-20">
           {/* Left Content */}
           <div className="flex-1 w-full max-w-2xl text-center lg:text-left">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-black leading-[1.15] mb-8">
-              Share to others,
+            <h1 className="text-4xl sm:text-3xl md:text-6xl lg:text-6xl font-bold tracking-tight text-black leading-[1.15] mb-8">
+              Reports made simple
               <br />
-              Learn from others.
+              Decisions made smarter.
             </h1>
 
             <p className="text-lg sm:text-xl text-slate-600 leading-relaxed mb-10 max-w-xl mx-auto lg:mx-0 font-normal">

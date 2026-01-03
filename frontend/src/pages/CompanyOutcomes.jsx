@@ -1,8 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import axios from "axios";
 
 const CompanyOutcomes = () => {
-  const [searchQuery, setSearchQuery] = useState("");
+  const location = useLocation();
+  const queryParams = useMemo(
+    () => new URLSearchParams(location.search),
+    [location.search]
+  );
+  const initialSearch = queryParams.get("search") || "";
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedReport, setSelectedReport] = useState(null);
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -107,27 +114,28 @@ const CompanyOutcomes = () => {
                 <div className="absolute top-0 left-0 w-1 h-full bg-violet-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
 
                 <div className="flex items-start gap-3 mb-3">
-                  {report.logoUrl ? (
-                    <img
-                      src={`${import.meta.env.VITE_IMG_BASE_URL}${
-                        report.logoUrl
-                      }`}
-                      alt={report.title}
-                      className="w-10 h-10 rounded-md object-cover border border-slate-100 bg-slate-50 flex-shrink-0"
-                      crossOrigin="anonymous"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 rounded-md bg-violet-50 flex items-center justify-center text-violet-600 font-bold text-sm flex-shrink-0 border border-violet-100">
-                      {report.title?.charAt(0) || "C"}
+                  {report.logoUrl && (
+                    <div className="w-12 h-12 flex-shrink-0 bg-slate-50 rounded-lg p-1.5 border border-slate-100">
+                      <img
+                        src={`${import.meta.env.VITE_IMG_BASE_URL}${
+                          report.logoUrl
+                        }`}
+                        className="w-full h-full object-contain"
+                        alt={report.title}
+                        crossOrigin="anonymous"
+                      />
                     </div>
                   )}
-                  <div className="min-w-0 pt-0.5">
-                    <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-0.5">
-                      {formatDate(report.date)}
-                    </p>
-                    <h3 className="text-sm font-bold text-slate-900 line-clamp-1 group-hover:text-violet-600 transition-colors">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
                       {report.title}
                     </h3>
+                    <p className="text-[10px] text-slate-500 font-medium mt-0.5">
+                      {new Date(report.date).toLocaleDateString("en-US", {
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </p>
                   </div>
                 </div>
 
@@ -173,6 +181,15 @@ const CompanyOutcomes = () => {
                 <h2 className="text-sm font-bold text-slate-900 truncate max-w-sm">
                   {selectedReport.title}
                 </h2>
+              </div>
+              <div className="hidden md:block px-4 py-1 bg-slate-50 rounded border border-slate-100">
+                <p className="text-[10px] font-medium text-slate-500">
+                  {new Date(selectedReport.date).toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </p>
               </div>
               <button
                 onClick={() => setSelectedReport(null)}

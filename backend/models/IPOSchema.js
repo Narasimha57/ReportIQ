@@ -35,6 +35,11 @@ const ipoSchema = new mongoose.Schema(
       required: false,
       default: "",
     },
+    description: {
+      type: String,
+      required: false,
+      default: "",
+    },
   },
   { timestamps: true }
 );

@@ -86,9 +86,9 @@ export default function Footer() {
           <div className="md:col-span-2 flex flex-col items-center md:items-start">
             <div className="flex items-center gap-3 mb-4">
               <img
-                src="/logo_reportIQ.png"
+                src="/Report_IQ_Logo.png"
                 alt="ReportIQ Logo"
-                className="w-16 h-16 object-contain drop-shadow-lg"
+                className="w-16 h-16 object-contain"
               />
               <div className="flex flex-col">
                 <span className="text-2xl font-bold tracking-tight bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
